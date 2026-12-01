@@ -40,7 +40,7 @@ Each spec declares `Models: <comma-separated repository paths>`, on one or more 
 
 - **Scoped, pinned waiver.** A trailer `Model-unchanged: <Module>: <reason>` waives the check for that module only, and only when it sits on the last commit that touches the modeled paths. A waiver on an earlier commit does not cover a later change.
 - **Stale paths fail.** A `Models:` path that no longer exists fails the check, so renames force the header to be updated.
-- **Working tree included.** The comparison is merge base against the working tree, so the check is meaningful before the wave is committed. Stage any newly created spec first, because untracked files are invisible to the diff.
+- **Working tree included.** The comparison is merge base against the working tree, so the check is meaningful before the wave is committed. Stage newly created files first, specs and sources alike, because untracked files are invisible to the diff. A waiver never covers uncommitted changes.
 - **Run on pull requests with full history.** A shallow clone cannot compute the merge base. Squash merges can drop the trailer from default-branch history, so gate on the pull request and do not re-run the check after merge unless the squash message keeps trailers.
 
 ```bash
@@ -53,6 +53,7 @@ base="$(git merge-base "${1:?base ref, for example origin/main}" HEAD)" || exit 
 dir="${2:-specs}"
 fail=0
 for spec in "$dir"/*.tla; do
+  [ -e "$spec" ] || { echo "FAIL no .tla files in $dir (the path is relative to the repository root)"; exit 1; }
   module="$(basename "$spec" .tla)"
   case "$module" in *_TTrace_*) continue ;; esac
   fixed="$dir/${module}_Fixed.cfg"
@@ -74,7 +75,8 @@ for spec in "$dir"/*.tla; do
   [ "$missing" -eq 0 ] || continue
   git diff --quiet "$base" -- "${srcs[@]}" && continue          # modeled sources unchanged
   git diff --quiet "$base" -- "$spec" "$fixed" "${buggy[@]}" || continue # spec or a config changed too
-  git log -1 --format=%B "$base"..HEAD -- "${srcs[@]}" | grep -q "^Model-unchanged: ${module}: ." && continue
+  git diff --quiet HEAD -- "${srcs[@]}" && # a waiver never covers uncommitted changes
+    git log -1 --format=%B "$base"..HEAD -- "${srcs[@]}" | grep -q "^Model-unchanged: ${module}: ." && continue
   echo "FAIL $spec: modeled sources changed but the spec did not; update it, or add a 'Model-unchanged: ${module}: <reason>' trailer to the last commit that touches them"
   fail=1
 done

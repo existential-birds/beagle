@@ -29,7 +29,7 @@ Loading this skill is not an instruction to start editing. All four gates pass b
 |------|----------------|
 | **A1 Scope** | The request names the repository and, optionally, subsystems, a budget, and a deliverable. Missing pieces take these defaults: whole repository ranked by live user impact; no budget, so the run ends at convergence as defined under the wave loop; commits on local branches. Push or open pull requests only when the user asked for them. |
 | **A2 Isolation** | After `git fetch origin`, work happens in a dedicated worktree cut from the remote default branch (`git worktree add --no-track -b hardening/<slug> ../<repo>-hardening origin/<default-branch>`) or the host's equivalent isolated workspace. `<slug>` is a short kebab-case name for the campaign, such as `orders-state`. The user's checkout is never modified. |
-| **A3 Baseline** | The repository's own verification commands (from its contributor docs and CI config) ran on the untouched branch. Commands, pass/fail counts, and wall-clock are recorded. Pre-existing failures are listed, never hidden by weakening a check. **Green**, everywhere below, means no check fails that passed in this baseline run. |
+| **A3 Baseline** | The repository's own verification commands (from its contributor docs and CI config) ran on the untouched branch. Commands, pass/fail counts, and wall-clock are recorded. Pre-existing failures are listed, never hidden by weakening a check. **Green**, everywhere below, means every check passes, including checks a wave adds, except the failures listed here. |
 | **A4 Repository rules** | The repository's contributor and agent instruction files were read. They take precedence over this skill. |
 
 ## Target Architecture
@@ -95,9 +95,9 @@ Once the setup gates pass, work autonomously wave after wave without pausing for
 | 9. Fix | Verify each finding, fix confirmed ones in follow-up commits, repeat the step 7 verification | Green. Rejected findings carry a reason |
 | 10. Log | Complete the wave record and the decisions log | The wave is fully migrated and its record has no empty field |
 
-A wave that cannot finish is parked: commit it to a side branch, return the hardening branch to the last completed wave, and record why. Never leave the hardening branch half-migrated, and never run `git clean` in the worktree, because the working logs are untracked.
+A wave that cannot finish is parked: commit it to a side branch, return the hardening branch to the last completed wave, and record it with the reason in the sign-off bucket of the decisions log. Never leave the hardening branch half-migrated, and never run `git clean` in the worktree, because the working logs are untracked.
 
-Stop at convergence, meaning every backlog row ranked high impact is either completed or recorded as needing sign-off. Stop earlier when a budget the user set is spent or when the baseline verification cannot run at all. Report at every stop.
+Stop at convergence, meaning every backlog row ranked high impact is either completed or recorded in the sign-off bucket (parked waves included). Stop earlier when a budget the user set is spent or when the baseline verification cannot run at all. Report at every stop.
 
 ## Cold Adversarial Review
 

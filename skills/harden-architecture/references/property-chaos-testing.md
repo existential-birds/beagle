@@ -32,7 +32,7 @@ A flaky property test is worse than no test, because people learn to re-run it.
 | Boundedness | The output stays inside declared limits | Quotas, pagination, backoff, scoring |
 | Monotonicity | Progress never moves backward | Status progressions, version counters, high-water marks |
 | Commutativity and associativity | Order of application does not change the result | Event merges, conflict resolution |
-| Comparator laws | Three-way: `cmp(a, b)` is the reverse of `cmp(b, a)`, transitive, and consistent with equality. `less`-style: irreflexive, asymmetric, transitive | Sort keys, ranking, precedence rules |
+| Comparator laws | Three-way: `cmp(a, b)` and `cmp(b, a)` have opposite signs; transitive; when `cmp(a, b) = 0`, `cmp(a, c)` and `cmp(b, c)` have the same sign for every `c`. `less`-style: irreflexive, asymmetric, transitive, with transitive incomparability | Sort keys, ranking, precedence rules |
 | Legal states only | No input sequence produces a state outside the closed type | Reducers, transition functions |
 | Model equivalence | Random command sequences give the same observable result as a simple reference model | Caches, queues, stateful stores |
 | Metamorphic | A known input change causes a known output change | Search, filtering, pricing |

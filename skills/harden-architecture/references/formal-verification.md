@@ -161,6 +161,7 @@ dir="${1:-specs}"
 fail=0
 bad() { echo "FAIL $*"; fail=1; }
 for spec in "$dir"/*.tla; do
+  [ -e "$spec" ] || { echo "FAIL no .tla files in $dir"; exit 1; }
   module="$(basename "$spec" .tla)"
   case "$module" in *_TTrace_*) continue ;; esac # trace specs that some TLC versions write beside the module
   fixed="$dir/${module}_Fixed.cfg"
@@ -174,7 +175,7 @@ for spec in "$dir"/*.tla; do
   fi
   for cfg in "$fixed" ${buggy[@]+"${buggy[@]}"}; do
     [ -e "$cfg" ] || continue
-    grep -qE '^CHECK_DEADLOCK +FALSE' "$cfg" && { bad "$cfg: deadlock checking is disabled"; continue; }
+    tr -s '[:space:]' ' ' <"$cfg" | grep -q 'CHECK_DEADLOCK FALSE' && { bad "$cfg: deadlock checking is disabled"; continue; }
     out="$(java -cp "$jar" tlc2.TLC -metadir "$(mktemp -d)" -config "$cfg" "$spec" 2>&1)"
     code=$?
     states="$(grep -Eo '[0-9]+ distinct states found' <<<"$out" | tail -1)"
@@ -185,7 +186,7 @@ for spec in "$dir"/*.tla; do
       [ "$(grep -c '^\\\* Expect-violation: ' "$cfg")" -eq 1 ] ||
         { bad "$cfg: needs exactly one '\\* Expect-violation: <Name>' header"; continue; }
       want="$(sed -n 's/^\\\* Expect-violation: *//p' "$cfg")"
-      grep -v '^\\\*' "$fixed" 2>/dev/null | grep -qw -- "$want" ||
+      sed -e 's/\\\*.*//' -e 's/(\*.*\*)//g' "$fixed" 2>/dev/null | grep -qw -- "$want" ||
         { bad "$cfg: $fixed does not check $want, so the fix is unproven"; continue; }
       ok=0
       [ "$code" -eq 12 ] && grep -qF "Invariant $want is violated." <<<"$out" && ok=1
@@ -204,15 +205,15 @@ The runner cannot judge whether a model is honest. Atomicity, bounds, and whethe
 
 ## 6. Lean 4 rules
 
-Use Lean for universal properties over finite tables: exhaustiveness and totality of decision, eligibility, or routing matrices; disjoint and complete status partitions; soundness and precedence of external-to-internal status mappings; transition-table invariants such as "terminal states have no outgoing edges" and monotonic progression; and comparator laws over a finite domain. For a three-way comparator the laws are that `cmp a b` is the reverse of `cmp b a`, plus transitivity. For a `less` relation they are irreflexivity, asymmetry, and transitivity.
+Use Lean for universal properties over finite tables: exhaustiveness and totality of decision, eligibility, or routing matrices; disjoint and complete status partitions; soundness and precedence of external-to-internal status mappings; transition-table invariants such as "terminal states have no outgoing edges" and monotonic progression; and comparator laws over a finite domain. For a three-way comparator: `cmp a b` and `cmp b a` have opposite signs; it is transitive; and when `cmp a b` is equal, `cmp a c` and `cmp b c` have the same sign for every `c`. For a `less` relation: irreflexive, asymmetric, transitive, with transitive incomparability.
 
 1. **Tables are generated from production.** The exporter imports the production module and either serializes the literal table the code reads at runtime or evaluates the production decision function over its entire finite input domain. It never parses source text, and nobody transcribes by hand. If the logic is an `if` or `switch` ladder, export by evaluation, or make it table-driven first.
 2. **The exporter is trusted code.** Keep it small and deterministic, and test that exported cardinalities equal the production enum's. The generated file names its generator and source in a header. CI regenerates it and fails on any difference.
 3. **Prove the list covers the type** (`statuses_complete` below), so quantifying over the list equals quantifying over the type. This cannot detect a status the exporter dropped from both the type and the lists. Only the cardinality test in rule 2 does.
 4. **Keep table names out of the status namespace.** A production status named `active` or `all` would collide with a list of the same name declared inside the type's namespace.
-5. **Start with `decide`.** On large tables it stops with `maximum recursion depth has been reached`. Use `decide +kernel`, or raise `maxRecDepth` for that theorem. `native_decide` and `decide +native` add an axiom that trusts the compiler: use them only as a last resort and record each in the decisions log.
+5. **Start with `decide`.** On large tables it stops with `maximum recursion depth has been reached`. Use `decide +kernel`, or raise `maxRecDepth` for that theorem. `native_decide` and `decide +native` add a per-theorem axiom that trusts the compiler. Use them only as a last resort: the axiom must appear in that theorem's guard (rule 7) and in the decisions log as a sign-off item.
 6. **Build every proof file.** A Lake library builds only the modules reachable from its root unless `globs` says otherwise, so an unimported file with a false theorem is silently skipped. Set `globs` to cover all submodules.
-7. **Assert axioms, do not just print them.** A theorem closed with `sorry` only warns and the build exits 0. Build with `lake build --wfail`, and guard each theorem's `#print axioms` output with `#guard_msgs`. Then `sorry`, a declared `axiom`, `native_decide`, and `decide +native` all fail the build. A text search for `native_decide` misses `decide +native`.
+7. **Assert axioms, do not just print them.** A theorem closed with `sorry` only warns and the build exits 0. Build with `lake build --wfail`, and guard each theorem's `#print axioms` output with `#guard_msgs`. Then `sorry`, a declared `axiom`, `native_decide`, and `decide +native` each change a guarded line and fail the build until someone edits the guard on purpose. A text search for `native_decide` misses `decide +native`.
 8. **Run a negative check.** Mutate the production table locally, regenerate, and confirm the build fails on the intended theorem. Then revert.
 9. **Core Lean only**, unless the repository already depends on a library. A large dependency turns a one-second check into a slow CI job.
 10. **Skip Lean when a test suffices.** For a small finite domain, an exhaustive enumeration test in the repository's language gives the same guarantee without a second toolchain.
@@ -288,7 +289,7 @@ import Formal.Theorems
 #guard_msgs in #print axioms active_not_stuck
 ```
 
-`lake build --wfail` succeeds. Each of these fails it: a false theorem (`decide` reports that it `proved that the proposition ... is false`), a `sorry` (the guard sees `sorryAx`), `decide +native` (the guard sees an added axiom), and a false theorem in a file nothing imports (the glob still builds it). Fill each guard from the actual output, and accept only no axioms or `propext`.
+`lake build --wfail` succeeds. Each of these fails it: a false theorem (`decide` reports that it `proved that the proposition ... is false`), a `sorry` (the guard sees `sorryAx`), `decide +native` (the guard sees an added axiom), and a false theorem in a file nothing imports (the glob still builds it). Fill each guard from the actual output. No axioms or `propext` needs no sign-off. Any other axiom in a guard is a sign-off item.
 
 ## 8. Pinning and caching toolchains
 

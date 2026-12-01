@@ -67,7 +67,8 @@ Slow tests, real sleeps, missing sharding, duplicate lint or build passes, weak-
 
 Bucket 3 holds ambiguous product behavior, deferred items, sign-off classes (authentication,
 billing, data deletion, CI workflows, production migrations, public contracts), added
-toolchains, baseline additions, quarantined tests, and any `native_decide`.
+toolchains, baseline additions, quarantined tests, parked waves, and any proof that depends on
+an axiom other than `propext` (`native_decide`, `decide +native`, or a declared axiom).
 ```
 
 ## 3. Wave record
@@ -112,9 +113,10 @@ Open one pull request per branch: behavior-preserving structure, confirmed bug f
 | Test wall-clock | | |
 | CI wall-clock | | |
 
-## Behavior changes
-- Confirmed bugs fixed: <list with regression test, or "none">
-- Needs sign-off: <list, or "none">
+## Decisions log
+- Confirmed bugs fixed: <each with root cause and regression test or proof, or "none">
+- Structural cleanups (behavior-preserving): <each with callers migrated and old path deleted, or "none">
+- Needs sign-off: <each with why and where it lives, or "none">
 
 ## Deploy order
 <Expand, migrate, contract steps. Which versions must coexist. "No ordering constraint" if none.>

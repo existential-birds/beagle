@@ -36,7 +36,7 @@ Use the repository's naming for these. The names above are conventions, not requ
 
 ## 3. Model-sync check
 
-Each spec declares `Models: <comma-separated repository paths>`, on one or more lines. A path may be a file or a directory. The check fails when any modeled path differs from the merge base and neither the spec nor one of its configs does.
+Each spec declares `Models: <comma-separated repository paths>`. For a long list, repeat the `Models:` token on every line: the check reads only lines that contain it, so a path wrapped onto a bare continuation line is not checked. A path may be a file or a directory. The check fails when any modeled path differs from the merge base and neither the spec nor one of its configs does.
 
 - **Scoped, pinned waiver.** A trailer `Model-unchanged: <Module>: <reason>` waives the check for that module only, and only when it sits on the last commit that touches the modeled paths. A waiver on an earlier commit does not cover a later change.
 - **Stale paths fail.** A `Models:` path that no longer exists fails the check, so renames force the header to be updated.

@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-11-30
+
 ### Added
 - **`harden-architecture`:** New skill that runs wave-based architectural hardening of a live codebase: one canonical owner or shared primitive per wave, every caller migrated, the replaced path deleted, and the invariant locked by a machine check ([#160](https://github.com/existential-birds/beagle/pull/160)):
   - Eight target properties (single-owner typed state machines, functional core, shared primitives via the deletion test, generated single source of truth, deep modules, concurrency and lifecycle safety, CI ratchets, evidence before deletion) with detection steps, remedies, traps, and per-stack mappings for TypeScript, Python, Go, Rust, Elixir, and Swift.
@@ -580,7 +582,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - Development commands: `skill-builder`, `ensure-docs`
 - Cursor IDE command equivalents
 
-[Unreleased]: https://github.com/existential-birds/beagle/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/existential-birds/beagle/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/existential-birds/beagle/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/existential-birds/beagle/compare/v5.0.0...v5.1.0
 [5.0.0]: https://github.com/existential-birds/beagle/compare/v4.4.0...v5.0.0
 [4.4.0]: https://github.com/existential-birds/beagle/compare/v4.3.0...v4.4.0

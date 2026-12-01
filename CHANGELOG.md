@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- **`harden-architecture`:** New skill that runs wave-based architectural hardening of a live codebase: one canonical owner or shared primitive per wave, every caller migrated, the replaced path deleted, and the invariant locked by a machine check ([#160](https://github.com/existential-birds/beagle/pull/160)):
+  - Eight target properties (single-owner typed state machines, functional core, shared primitives via the deletion test, generated single source of truth, deep modules, concurrency and lifecycle safety, CI ratchets, evidence before deletion) with detection steps, remedies, traps, and per-stack mappings for TypeScript, Python, Go, Rust, Elixir, and Swift.
+  - A cheapest-sufficient-proof ladder (closed types, exhaustive enumeration, property tests, TLA+/TLC, Lean 4 `decide`, chaos simulation), with TLA+ and Lean worked examples, a TLC runner that asserts exit code and invariant name for every negative config, and a scoped `Model-unchanged` model-sync check.
+  - Authorization gates, a ten-step wave loop with artifact-backed pass conditions, a cold adversarial review brief with five lenses, fingerprint-based ratchet mechanics, and log, wave-record, and pull request templates.
+
 ## [5.1.0] - 2026-11-25
 
 ### Added

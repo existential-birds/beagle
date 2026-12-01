@@ -1,6 +1,6 @@
 # Skill Catalog
 
-All **84** skills in [Beagle](README.md), organized by domain. Every skill lives under `skills/<skill-name>/SKILL.md` and follows the [Agent Skills specification](https://agentskills.io/specification).
+All **85** skills in [Beagle](README.md), organized by domain. Every skill lives under `skills/<skill-name>/SKILL.md` and follows the [Agent Skills specification](https://agentskills.io/specification).
 
 Install all skills or pick individual ones with the [skills CLI](https://skills.sh/docs/cli):
 
@@ -13,7 +13,7 @@ Once installed, compatible coding agents load relevant skills automatically or w
 
 ## Core Review, PR Feedback & Skill Tooling
 
-Cross-language code review, verification, PR comment triage, refactoring surveys, LLM-artifact cleanup, and skill authoring/validation (14 skills).
+Cross-language code review, verification, PR comment triage, refactoring surveys, architectural hardening, LLM-artifact cleanup, and skill authoring/validation (15 skills).
 
 | Skill | Description |
 |-------|-------------|
@@ -22,6 +22,7 @@ Cross-language code review, verification, PR comment triage, refactoring surveys
 | [`review-verification-protocol`](skills/review-verification-protocol/SKILL.md) | Mandatory verification steps for code reviews and static audits to eliminate false positives and confabulated findings |
 | [`refactor-repo`](skills/refactor-repo/SKILL.md) | Survey a repository and prepare or publish evidence-backed refactoring GitHub issues grounded in Fowler's catalog |
 | [`fowler-refactoring`](skills/fowler-refactoring/SKILL.md) | Reference knowledge base of Martin Fowler's *Refactoring* (2nd ed.) decision rules, code smells, and chapter mechanics |
+| [`harden-architecture`](skills/harden-architecture/SKILL.md) | Wave-based architectural hardening with shared primitives, single-owner state machines, a functional core, race fixes, and invariants locked by property tests, TLA+, Lean 4, and CI ratchets |
 | [`fetch-pr-feedback`](skills/fetch-pr-feedback/SKILL.md) | Fetch unresolved GitHub PR review comments, strip bot noise, format by reviewer, and triage via `receive-feedback` |
 | [`receive-feedback`](skills/receive-feedback/SKILL.md) | Process external PR, LLM, or CI review feedback with verification-first rigor and isolated fixes |
 | [`respond-pr-feedback`](skills/respond-pr-feedback/SKILL.md) | Post concise technical replies to unreplied PR review comments and resolve threads via GitHub REST and GraphQL APIs |

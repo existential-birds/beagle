@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- **`review-evals`:** New skill that reviews AI evaluation suites, LLM-as-a-judge pipelines, benchmarks, datasets, and scoring harnesses against empirical eval engineering principles from Hamel Husain & Shreya Shankar's AI Evals FAQ:
+  - Five structured review lenses with mandatory coverage gates: error-analysis grounding & metric validity (binary pass/fail vs. Likert/composites, generic/similarity metrics, abstention balance, saturation), evaluator cost hierarchy (deterministic code/state checks before LLM judges, EDD guard), judge design/context/alignment (scoped binary judges, human-label TPR/TNR validation, context rot, prompt discipline), dataset splits/leakage/labeling integrity (train/dev/test isolation, entity leakage, IAA/Cohen's Kappa, two-step synthetic data), and trace fidelity, domain evals (RAG, multi-turn, agentic, coding benchmarks), CI vs. online monitoring, guardrails, and reporting.
+  - Context calibration across product evals, public/private benchmarks, automated optimization loops, and inline guardrails, integrated with `review-verification-protocol` to eliminate false positives and confabulated findings.
+
 ## [5.2.0] - 2026-11-30
 
 ### Added

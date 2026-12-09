@@ -6,8 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-08
+
 ### Added
-- **`review-evals`:** New skill that reviews AI evaluation suites, LLM-as-a-judge pipelines, benchmarks, datasets, and scoring harnesses against empirical eval engineering principles from Hamel Husain & Shreya Shankar's AI Evals FAQ:
+- **`review-evals`:** New skill that reviews AI evaluation suites, LLM-as-a-judge pipelines, benchmarks, datasets, and scoring harnesses against empirical eval engineering principles from Hamel Husain & Shreya Shankar's AI Evals FAQ ([#162](https://github.com/existential-birds/beagle/pull/162)):
   - Five structured review lenses with mandatory coverage gates: error-analysis grounding & metric validity (binary pass/fail vs. Likert/composites, generic/similarity metrics, abstention balance, saturation), evaluator cost hierarchy (deterministic code/state checks before LLM judges, EDD guard), judge design/context/alignment (scoped binary judges, human-label TPR/TNR validation, context rot, prompt discipline), dataset splits/leakage/labeling integrity (train/dev/test isolation, entity leakage, IAA/Cohen's Kappa, two-step synthetic data), and trace fidelity, domain evals (RAG, multi-turn, agentic, coding benchmarks), CI vs. online monitoring, guardrails, and reporting.
   - Context calibration across product evals, public/private benchmarks, automated optimization loops, and inline guardrails, integrated with `review-verification-protocol` to eliminate false positives and confabulated findings.
 
@@ -587,7 +589,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 - Development commands: `skill-builder`, `ensure-docs`
 - Cursor IDE command equivalents
 
-[Unreleased]: https://github.com/existential-birds/beagle/compare/v5.2.0...HEAD
+[Unreleased]: https://github.com/existential-birds/beagle/compare/v5.3.0...HEAD
+[5.3.0]: https://github.com/existential-birds/beagle/compare/v5.2.0...v5.3.0
 [5.2.0]: https://github.com/existential-birds/beagle/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/existential-birds/beagle/compare/v5.0.0...v5.1.0
 [5.0.0]: https://github.com/existential-birds/beagle/compare/v4.4.0...v5.0.0
